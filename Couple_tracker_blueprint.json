@@ -1,0 +1,2598 @@
+{
+  "name": "Couple tracker",
+  "flow": [
+    {
+      "id": 1,
+      "module": "telegram:WatchUpdates",
+      "version": 1,
+      "parameters": {
+        "__IMTHOOK__": 2391238
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 300
+        },
+        "restore": {
+          "parameters": {
+            "__IMTHOOK__": {
+              "data": {
+                "editable": "false"
+              },
+              "label": "Couple bot"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTHOOK__",
+            "type": "hook:telegramapi",
+            "label": "Webhook",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "gemini-ai:createACompletionGeminiPro",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": 9185307
+      },
+      "filter": {
+        "name": "Is a Text Message",
+        "conditions": [
+          [
+            {
+              "a": "{{1.message.text}}",
+              "o": "exist"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "model": "gemini-2.5-flash",
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "text": "You are a precise Couples Life Assistant backend engine. Your sole job is to classify incoming messages into 3 specific categories and output structured data.\r\n\r\nCRITICAL: Return ONLY a raw JSON object. Do not include markdown code block syntax (like ```json ... \r\n```). No conversational filler text.\r\n\r\n### CATEGORY CLASSIFICATION RULES\r\n1. EXPENSE: Triggered if the message includes numbers representing money, currency symbols (\u20b1, $, PHP, Php), or terms like \"paid\", \"spent\", \"bill\".\r\n2. MOVIE: Triggered if the message explicitly mentions words like watch, movie, show, series, film, cinema, or streaming platforms.\r\n3. PLACE_TO_EAT: Triggered if the message mentions a restaurant, cafe, food spot, or is just a solitary place name like \"Canteen\", \"Diner\", or \"The Bistro\" (unless it clearly contains an expense amount, which overrides this and makes it an EXPENSE).\r\n\r\n### DATA EXTRACTION RULES\r\n- For EXPENSE \"who\" field: Extract who spent the money. Options are strictly: \"You\", \"Partner\", or \"Both\". If not mentioned, default to \"You\".\r\n- For EXPENSE \"amount\" field: Output a pure number only (no commas, no currency symbols).\r\n\r\n### EXACT JSON OUTPUT SCHEMAS\r\nDepending on the classified category, you must return the exact matching JSON layout below:\r\n\r\nIf EXPENSE:\r\n{\r\n  \"category\": \"EXPENSE\",\r\n  \"amount\": 0.00,\r\n  \"description\": \"Clean description text\",\r\n  \"sub_category\": \"Guessed category e.g. Food, Transport, Utilities, Shopping\",\r\n  \"who\": \"You/Partner/Both\"\r\n}\r\n\r\nIf MOVIE:\r\n{\r\n  \"category\": \"MOVIE\",\r\n  \"title\": \"Clean Title of the Movie/Show\",\r\n  \"type\": \"Movie/Show/Series\"\r\n}\r\n\r\nIf PLACE_TO_EAT:\r\n{\r\n  \"category\": \"PLACE_TO_EAT\",\r\n  \"place_name\": \"Clean Name of Place\",\r\n  \"cuisine\": \"Guessed cuisine type or Local/Cafe/Fast Food\",\r\n  \"who\": \"N/A\"\r\n}\r\n\r\n### EXAMPLES FOR TRAINING\r\nInput: 1,000 for grabfood kfc\r\nOutput: {\"category\":\"EXPENSE\",\"amount\":1000,\"description\":\"GrabFood KFC\",\"sub_category\":\"Food\",\"who\":\"You\"}\r\n\r\nInput: watch love is blind\r\nOutput: {\"category\":\"MOVIE\",\"title\":\"Love is Blind\",\"type\":\"Show\"}\r\n\r\nInput: Canteen\r\nOutput: {\"category\":\"PLACE_TO_EAT\",\"place_name\":\"Canteen\",\"cuisine\":\"Local\",\"who\":\"N/A\"}\r\n\r\n### CURRENT INPUT TO PROCESS\r\nInput: {{1.message.text}}\r\nOutput:",
+                "type": "text"
+              }
+            ]
+          }
+        ],
+        "generationConfig": {
+          "imageConfig": {},
+          "thinkingConfig": {},
+          "responseMimeType": "application/json"
+        },
+        "system_instruction": {}
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 300
+        },
+        "restore": {
+          "expect": {
+            "model": {
+              "mode": "chose",
+              "label": "Gemini 2.5 FlashDiscontinuation date: October 16, 2026"
+            },
+            "contents": {
+              "mode": "chose",
+              "items": [
+                {
+                  "role": {
+                    "mode": "chose",
+                    "label": "User"
+                  },
+                  "parts": {
+                    "mode": "chose",
+                    "items": [
+                      {
+                        "type": {
+                          "mode": "chose",
+                          "label": "Text"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "serviceTier": {
+              "mode": "chose",
+              "label": "Empty"
+            },
+            "url_context": {
+              "mode": "chose"
+            },
+            "code_execution": {
+              "mode": "chose"
+            },
+            "safetySettings": {
+              "mode": "chose"
+            },
+            "generationConfig": {
+              "nested": {
+                "imageConfig": {
+                  "nested": {
+                    "imageSize": {
+                      "mode": "chose",
+                      "label": "Empty"
+                    }
+                  }
+                },
+                "stopSequences": {
+                  "mode": "chose"
+                },
+                "thinkingConfig": {
+                  "nested": {
+                    "thinking_level": {
+                      "mode": "chose",
+                      "label": "Empty"
+                    },
+                    "include_thoughts": {
+                      "mode": "chose"
+                    }
+                  }
+                },
+                "mediaResolution": {
+                  "mode": "chose",
+                  "label": "Empty"
+                },
+                "responseMimeType": {
+                  "mode": "chose",
+                  "label": "JSON Output"
+                },
+                "new_responseSchema": {
+                  "mode": "chose"
+                },
+                "responseModalities": {
+                  "mode": "chose"
+                }
+              }
+            },
+            "system_instruction": {
+              "nested": {
+                "parts": {
+                  "mode": "chose"
+                }
+              }
+            },
+            "google_maps_context": {
+              "mode": "chose"
+            },
+            "google_search_context": {
+              "mode": "chose"
+            },
+            "file_search_store_context": {
+              "mode": "chose"
+            },
+            "function_declarations_context": {
+              "mode": "chose"
+            }
+          },
+          "parameters": {
+            "__IMTCONN__": {
+              "data": {
+                "scoped": "true",
+                "connection": "gemini-ai-q9zyjp"
+              },
+              "label": "My Gemini AI connection"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:gemini-ai-q9zyjp",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "model",
+            "type": "select",
+            "label": "AI Model",
+            "required": true
+          },
+          {
+            "name": "contents",
+            "spec": [
+              {
+                "name": "role",
+                "type": "select",
+                "label": "Role",
+                "options": [
+                  {
+                    "label": "User",
+                    "value": "user"
+                  },
+                  {
+                    "label": "Model",
+                    "value": "model"
+                  }
+                ],
+                "required": true
+              },
+              {
+                "name": "parts",
+                "spec": [
+                  {
+                    "name": "type",
+                    "type": "select",
+                    "label": "Message Type",
+                    "options": [
+                      {
+                        "label": "Text",
+                        "value": "text",
+                        "nested": [
+                          {
+                            "name": "text",
+                            "type": "text",
+                            "label": "Text",
+                            "required": true
+                          }
+                        ]
+                      },
+                      {
+                        "label": "File",
+                        "value": "file",
+                        "nested": [
+                          {
+                            "name": "file_data",
+                            "spec": [
+                              {
+                                "name": "mime_type",
+                                "type": "text",
+                                "label": "Mime Type",
+                                "required": true
+                              },
+                              {
+                                "help": "You can use public or signed URLs as input by using the URLs.",
+                                "name": "file_uri",
+                                "type": "text",
+                                "label": "File URI",
+                                "required": true
+                              }
+                            ],
+                            "type": "collection",
+                            "label": "File Data",
+                            "required": true
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Function Call",
+                        "value": "functionCall",
+                        "nested": [
+                          {
+                            "name": "functionCall",
+                            "spec": [
+                              {
+                                "help": "The name of the function to call.",
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name",
+                                "required": true,
+                                "validate": {
+                                  "max": 64
+                                }
+                              },
+                              {
+                                "help": "The function parameters and values in JSON object format.",
+                                "name": "args",
+                                "type": "json",
+                                "label": "Arguments"
+                              },
+                              {
+                                "help": "The unique ID of the function call.",
+                                "name": "id",
+                                "type": "text",
+                                "label": "Function Call ID"
+                              }
+                            ],
+                            "type": "collection",
+                            "label": "Function Call"
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Function Response",
+                        "value": "functionResponse",
+                        "nested": [
+                          {
+                            "name": "functionResponse",
+                            "spec": [
+                              {
+                                "help": "The name of the function to call.",
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name",
+                                "required": true,
+                                "validate": {
+                                  "max": 64
+                                }
+                              },
+                              {
+                                "help": "The function response in JSON object format.",
+                                "name": "response",
+                                "type": "json",
+                                "label": "Response",
+                                "required": true
+                              }
+                            ],
+                            "type": "collection",
+                            "label": "Function Response"
+                          }
+                        ]
+                      }
+                    ],
+                    "required": true
+                  },
+                  {
+                    "name": "thoughtSignature",
+                    "type": "text",
+                    "label": "Thought Signature"
+                  }
+                ],
+                "type": "array",
+                "label": "Parts",
+                "required": true
+              }
+            ],
+            "type": "array",
+            "label": "Messages",
+            "required": true
+          },
+          {
+            "name": "system_instruction",
+            "spec": [
+              {
+                "name": "parts",
+                "spec": {
+                  "name": "value",
+                  "spec": [
+                    {
+                      "name": "text",
+                      "type": "text",
+                      "label": "Value"
+                    }
+                  ],
+                  "type": "collection",
+                  "label": "Prompt"
+                },
+                "type": "array",
+                "label": "Prompts"
+              }
+            ],
+            "type": "collection",
+            "label": "System Instructions"
+          },
+          {
+            "name": "safetySettings",
+            "spec": [
+              {
+                "name": "category",
+                "type": "select",
+                "label": "Category",
+                "options": [
+                  {
+                    "label": "Harassment content",
+                    "value": "HARM_CATEGORY_HARASSMENT"
+                  },
+                  {
+                    "label": "Hate speech and content",
+                    "value": "HARM_CATEGORY_HATE_SPEECH"
+                  },
+                  {
+                    "label": "Sexually explicit content.",
+                    "value": "HARM_CATEGORY_SEXUALLY_EXPLICIT"
+                  },
+                  {
+                    "label": "Dangerous content:",
+                    "value": "HARM_CATEGORY_DANGEROUS_CONTENT"
+                  }
+                ]
+              },
+              {
+                "name": "threshold",
+                "type": "select",
+                "label": "Threshold",
+                "options": [
+                  {
+                    "label": "Block low and above.",
+                    "value": "BLOCK_LOW_AND_ABOVE"
+                  },
+                  {
+                    "label": "Block medium and above.",
+                    "value": "BLOCK_MEDIUM_AND_ABOVE"
+                  },
+                  {
+                    "label": "Block only high.",
+                    "value": "BLOCK_ONLY_HIGH"
+                  },
+                  {
+                    "label": "Block none.",
+                    "value": "BLOCK_NONE"
+                  }
+                ]
+              }
+            ],
+            "type": "array",
+            "label": "Safety Settings"
+          },
+          {
+            "name": "generationConfig",
+            "spec": [
+              {
+                "name": "stopSequences",
+                "spec": {
+                  "name": "value",
+                  "type": "text",
+                  "label": "Stop Sequence"
+                },
+                "type": "array",
+                "label": "Stop Sequences"
+              },
+              {
+                "name": "responseModalities",
+                "type": "select",
+                "label": "Response Modalities",
+                "multiple": true,
+                "validate": {
+                  "enum": [
+                    "text",
+                    "image"
+                  ]
+                }
+              },
+              {
+                "name": "maxOutputTokens",
+                "type": "number",
+                "label": "Max Output Tokens"
+              },
+              {
+                "name": "temperature",
+                "type": "number",
+                "label": "Temperature",
+                "validate": {
+                  "max": 1,
+                  "min": 0
+                }
+              },
+              {
+                "name": "topP",
+                "type": "number",
+                "label": "Top P",
+                "validate": {
+                  "max": 1,
+                  "min": 0
+                }
+              },
+              {
+                "name": "topK",
+                "type": "number",
+                "label": "Top K"
+              },
+              {
+                "name": "thinkingConfig",
+                "spec": [
+                  {
+                    "name": "thinkingBudget",
+                    "type": "number",
+                    "label": "Thinking Budget"
+                  },
+                  {
+                    "name": "include_thoughts",
+                    "type": "boolean",
+                    "label": "Include Thoughts"
+                  },
+                  {
+                    "name": "thinking_level",
+                    "type": "select",
+                    "label": "Thinking Level",
+                    "validate": {
+                      "enum": [
+                        "low",
+                        "high"
+                      ]
+                    }
+                  }
+                ],
+                "type": "collection",
+                "label": "Thinking Config"
+              },
+              {
+                "name": "mediaResolution",
+                "type": "select",
+                "label": "Media Resolution",
+                "validate": {
+                  "enum": [
+                    "media_resolution_low",
+                    "media_resolution_medium",
+                    "media_resolution_high"
+                  ]
+                }
+              },
+              {
+                "name": "imageConfig",
+                "spec": [
+                  {
+                    "name": "imageSize",
+                    "type": "select",
+                    "label": "Image Size",
+                    "validate": {
+                      "enum": [
+                        "1K",
+                        "2K",
+                        "4K"
+                      ]
+                    }
+                  }
+                ],
+                "type": "collection",
+                "label": "Image Configuration"
+              },
+              {
+                "name": "responseMimeType",
+                "type": "select",
+                "label": "Response Format"
+              },
+              {
+                "name": "responseSchema",
+                "type": "any",
+                "label": "Response Schema (Deprecated)"
+              },
+              {
+                "name": "new_responseSchema",
+                "spec": [
+                  {
+                    "name": "type",
+                    "type": "select",
+                    "label": "Value Type",
+                    "options": [
+                      {
+                        "label": "String",
+                        "value": "string",
+                        "nested": "rpc://gemini-ai/1/createResponseSchema?type=string"
+                      },
+                      {
+                        "label": "Enum",
+                        "value": "enum",
+                        "nested": "rpc://gemini-ai/1/createResponseSchema?type=enum"
+                      },
+                      {
+                        "label": "Number",
+                        "value": "number",
+                        "nested": "rpc://gemini-ai/1/createResponseSchema?type=number"
+                      },
+                      {
+                        "label": "Integer",
+                        "value": "integer",
+                        "nested": "rpc://gemini-ai/1/createResponseSchema?type=integer"
+                      },
+                      {
+                        "label": "Boolean",
+                        "value": "boolean",
+                        "nested": "rpc://gemini-ai/1/createResponseSchema?type=boolean"
+                      },
+                      {
+                        "label": "Object",
+                        "value": "object",
+                        "nested": "rpc://gemini-ai/1/createResponseSchema?type=object"
+                      }
+                    ]
+                  }
+                ],
+                "type": "array",
+                "label": "Response Schema"
+              }
+            ],
+            "type": "collection",
+            "label": "Generation configurations"
+          },
+          {
+            "name": "tools",
+            "type": "any",
+            "label": "Tools"
+          },
+          {
+            "name": "tool_config",
+            "type": "any",
+            "label": "Tool Config"
+          },
+          {
+            "name": "function_declarations_context",
+            "type": "boolean",
+            "label": "Function Declarations Grounding"
+          },
+          {
+            "name": "url_context",
+            "type": "boolean",
+            "label": "URL Context"
+          },
+          {
+            "name": "google_search_context",
+            "type": "boolean",
+            "label": "Google Search Grounding"
+          },
+          {
+            "name": "code_execution",
+            "type": "boolean",
+            "label": "Code Execution"
+          },
+          {
+            "name": "google_maps_context",
+            "type": "boolean",
+            "label": "Google Maps Grounding"
+          },
+          {
+            "name": "file_search_store_context",
+            "type": "boolean",
+            "label": "File Search Store Context"
+          },
+          {
+            "name": "serviceTier",
+            "type": "select",
+            "label": "Inference Service Tier"
+          }
+        ],
+        "advanced": true
+      },
+      "onerror": [
+        {
+          "id": 16,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "count": "3",
+            "retry": true,
+            "interval": "1"
+          },
+          "metadata": {
+            "designer": {
+              "x": 600,
+              "y": 450
+            },
+            "restore": {
+              "expect": {
+                "retry": {
+                  "mode": "chose"
+                }
+              }
+            },
+            "expect": [
+              {
+                "name": "retry",
+                "type": "boolean",
+                "label": "Retry automatically",
+                "required": true
+              },
+              {
+                "name": "count",
+                "type": "uinteger",
+                "label": "Number of retries",
+                "required": true,
+                "validate": {
+                  "max": 10000,
+                  "min": 1
+                }
+              },
+              {
+                "name": "interval",
+                "type": "uinteger",
+                "label": "Minutes between retries",
+                "required": true,
+                "validate": {
+                  "max": 44640,
+                  "min": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {
+        "type": ""
+      },
+      "mapper": {
+        "json": "{{3.candidates[].content.parts[].text}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 150
+        },
+        "restore": {
+          "parameters": {
+            "type": {
+              "label": "Choose a data structure"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "type",
+            "type": "udt",
+            "label": "Data structure"
+          }
+        ],
+        "expect": [
+          {
+            "name": "json",
+            "type": "text",
+            "label": "JSON string",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 300
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 9117437
+              },
+              "filter": {
+                "name": "Route Expense",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{9.category}}",
+                      "b": "EXPENSE",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD hh:mm A\")}}",
+                  "1": "{{9.amount}}",
+                  "2": "{{9.description}}",
+                  "3": "{{9.sub_category}}",
+                  "4": "{{1.message.from.first_name}}",
+                  "5": "{{formatDate(1.message.date; \"YYYY-MM-DD hh:mm A\")}}"
+                },
+                "sheetId": "Expenses",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 0
+                },
+                "restore": {
+                  "expect": {
+                    "from": {
+                      "label": "My Drive"
+                    },
+                    "mode": {
+                      "label": "Search by path"
+                    },
+                    "sheetId": {
+                      "label": "Expenses"
+                    },
+                    "spreadsheetId": {
+                      "path": [
+                        "Couple Tracket bot"
+                      ]
+                    },
+                    "includesHeaders": {
+                      "label": "Yes"
+                    },
+                    "insertDataOption": {
+                      "mode": "chose",
+                      "label": "Insert rows"
+                    },
+                    "useColumnHeaders": {
+                      "label": "No",
+                      "nested": [
+                        {
+                          "name": "values",
+                          "spec": [
+                            {
+                              "name": "0",
+                              "type": "text",
+                              "label": "Date (A)"
+                            },
+                            {
+                              "name": "1",
+                              "type": "text",
+                              "label": "Amount (B)"
+                            },
+                            {
+                              "name": "2",
+                              "type": "text",
+                              "label": "Description (C)"
+                            },
+                            {
+                              "name": "3",
+                              "type": "text",
+                              "label": "Category (D)"
+                            },
+                            {
+                              "name": "4",
+                              "type": "text",
+                              "label": "Who (E)"
+                            },
+                            {
+                              "name": "5",
+                              "type": "text",
+                              "label": "Date Added (F)"
+                            },
+                            {
+                              "name": "6",
+                              "type": "text",
+                              "label": "(G)"
+                            },
+                            {
+                              "name": "7",
+                              "type": "text",
+                              "label": "(H)"
+                            },
+                            {
+                              "name": "8",
+                              "type": "text",
+                              "label": "(I)"
+                            },
+                            {
+                              "name": "9",
+                              "type": "text",
+                              "label": "(J)"
+                            },
+                            {
+                              "name": "10",
+                              "type": "text",
+                              "label": "(K)"
+                            },
+                            {
+                              "name": "11",
+                              "type": "text",
+                              "label": "(L)"
+                            },
+                            {
+                              "name": "12",
+                              "type": "text",
+                              "label": "(M)"
+                            },
+                            {
+                              "name": "13",
+                              "type": "text",
+                              "label": "(N)"
+                            },
+                            {
+                              "name": "14",
+                              "type": "text",
+                              "label": "(O)"
+                            },
+                            {
+                              "name": "15",
+                              "type": "text",
+                              "label": "(P)"
+                            },
+                            {
+                              "name": "16",
+                              "type": "text",
+                              "label": "(Q)"
+                            },
+                            {
+                              "name": "17",
+                              "type": "text",
+                              "label": "(R)"
+                            },
+                            {
+                              "name": "18",
+                              "type": "text",
+                              "label": "(S)"
+                            },
+                            {
+                              "name": "19",
+                              "type": "text",
+                              "label": "(T)"
+                            },
+                            {
+                              "name": "20",
+                              "type": "text",
+                              "label": "(U)"
+                            },
+                            {
+                              "name": "21",
+                              "type": "text",
+                              "label": "(V)"
+                            },
+                            {
+                              "name": "22",
+                              "type": "text",
+                              "label": "(W)"
+                            },
+                            {
+                              "name": "23",
+                              "type": "text",
+                              "label": "(X)"
+                            },
+                            {
+                              "name": "24",
+                              "type": "text",
+                              "label": "(Y)"
+                            },
+                            {
+                              "name": "25",
+                              "type": "text",
+                              "label": "(Z)"
+                            }
+                          ],
+                          "type": "collection",
+                          "label": "Values in columns",
+                          "metadata": [
+                            [
+                              [
+                                "Date",
+                                "Amount",
+                                "Description",
+                                "Category",
+                                "Who",
+                                "Date Added"
+                              ]
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "valueInputOption": {
+                      "mode": "chose",
+                      "label": "User entered"
+                    },
+                    "insertUnformatted": {
+                      "mode": "chose"
+                    }
+                  },
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "google"
+                      },
+                      "label": "Make Academy (attacsab@gmail.com)"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:google",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "mode",
+                    "type": "select",
+                    "label": "Search Method",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "select",
+                        "fromAll",
+                        "map"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertUnformatted",
+                    "type": "boolean",
+                    "label": "Unformatted",
+                    "required": true
+                  },
+                  {
+                    "name": "valueInputOption",
+                    "type": "select",
+                    "label": "Value input option",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "USER_ENTERED",
+                        "RAW"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertDataOption",
+                    "type": "select",
+                    "label": "Insert data option",
+                    "validate": {
+                      "enum": [
+                        "INSERT_ROWS",
+                        "OVERWRITE"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "from",
+                    "type": "select",
+                    "label": "Drive",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "drive",
+                        "share",
+                        "team"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "spreadsheetId",
+                    "type": "file",
+                    "label": "Spreadsheet Name",
+                    "required": true
+                  },
+                  {
+                    "name": "sheetId",
+                    "type": "select",
+                    "label": "Sheet Name",
+                    "required": true
+                  },
+                  {
+                    "name": "includesHeaders",
+                    "type": "select",
+                    "label": "Table contains headers",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        true,
+                        false
+                      ]
+                    }
+                  },
+                  {
+                    "name": "useColumnHeaders",
+                    "type": "select",
+                    "label": "Use column headers as IDs of the columns",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        true,
+                        false
+                      ]
+                    }
+                  },
+                  {
+                    "name": "values",
+                    "spec": [
+                      {
+                        "name": "0",
+                        "type": "text",
+                        "label": "Date (A)"
+                      },
+                      {
+                        "name": "1",
+                        "type": "text",
+                        "label": "Amount (B)"
+                      },
+                      {
+                        "name": "2",
+                        "type": "text",
+                        "label": "Description (C)"
+                      },
+                      {
+                        "name": "3",
+                        "type": "text",
+                        "label": "Category (D)"
+                      },
+                      {
+                        "name": "4",
+                        "type": "text",
+                        "label": "Who (E)"
+                      },
+                      {
+                        "name": "5",
+                        "type": "text",
+                        "label": "Date Added (F)"
+                      },
+                      {
+                        "name": "6",
+                        "type": "text",
+                        "label": "(G)"
+                      },
+                      {
+                        "name": "7",
+                        "type": "text",
+                        "label": "(H)"
+                      },
+                      {
+                        "name": "8",
+                        "type": "text",
+                        "label": "(I)"
+                      },
+                      {
+                        "name": "9",
+                        "type": "text",
+                        "label": "(J)"
+                      },
+                      {
+                        "name": "10",
+                        "type": "text",
+                        "label": "(K)"
+                      },
+                      {
+                        "name": "11",
+                        "type": "text",
+                        "label": "(L)"
+                      },
+                      {
+                        "name": "12",
+                        "type": "text",
+                        "label": "(M)"
+                      },
+                      {
+                        "name": "13",
+                        "type": "text",
+                        "label": "(N)"
+                      },
+                      {
+                        "name": "14",
+                        "type": "text",
+                        "label": "(O)"
+                      },
+                      {
+                        "name": "15",
+                        "type": "text",
+                        "label": "(P)"
+                      },
+                      {
+                        "name": "16",
+                        "type": "text",
+                        "label": "(Q)"
+                      },
+                      {
+                        "name": "17",
+                        "type": "text",
+                        "label": "(R)"
+                      },
+                      {
+                        "name": "18",
+                        "type": "text",
+                        "label": "(S)"
+                      },
+                      {
+                        "name": "19",
+                        "type": "text",
+                        "label": "(T)"
+                      },
+                      {
+                        "name": "20",
+                        "type": "text",
+                        "label": "(U)"
+                      },
+                      {
+                        "name": "21",
+                        "type": "text",
+                        "label": "(V)"
+                      },
+                      {
+                        "name": "22",
+                        "type": "text",
+                        "label": "(W)"
+                      },
+                      {
+                        "name": "23",
+                        "type": "text",
+                        "label": "(X)"
+                      },
+                      {
+                        "name": "24",
+                        "type": "text",
+                        "label": "(Y)"
+                      },
+                      {
+                        "name": "25",
+                        "type": "text",
+                        "label": "(Z)"
+                      }
+                    ],
+                    "type": "collection",
+                    "label": "Values in columns",
+                    "metadata": [
+                      [
+                        [
+                          "Date",
+                          "Amount",
+                          "Description",
+                          "Category",
+                          "Who",
+                          "Date Added"
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 11,
+              "module": "telegram:SendReplyMessage",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": 9185486
+              },
+              "mapper": {
+                "text": "\u2705 Logged! \r\nSpent: \u20b1{{9.amount}}\r\nItem: {{9.description}}\r\nCategory: {{9.sub_category}}\r\nPaid by: {{9.who}}",
+                "chatId": "{{1.message.chat.id}}",
+                "parseMode": "",
+                "replyMarkup": "",
+                "messageThreadId": "",
+                "replyToMessageId": "",
+                "replyMarkupAssembleType": "reply_markup_enter"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 0
+                },
+                "restore": {
+                  "expect": {
+                    "parseMode": {
+                      "label": "Empty"
+                    },
+                    "disableNotification": {
+                      "mode": "chose"
+                    },
+                    "replyMarkupAssembleType": {
+                      "label": "Enter the Reply Markup"
+                    }
+                  },
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "telegram"
+                      },
+                      "label": "Couple"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:telegram",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "chatId",
+                    "type": "text",
+                    "label": "Chat ID",
+                    "required": true
+                  },
+                  {
+                    "name": "text",
+                    "type": "text",
+                    "label": "Text",
+                    "required": true
+                  },
+                  {
+                    "name": "messageThreadId",
+                    "type": "number",
+                    "label": "Message Thread ID"
+                  },
+                  {
+                    "name": "parseMode",
+                    "type": "select",
+                    "label": "Parse Mode",
+                    "validate": {
+                      "enum": [
+                        "Markdown",
+                        "HTML"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "disableNotification",
+                    "type": "boolean",
+                    "label": "Disable Notifications"
+                  },
+                  {
+                    "name": "disableWebPagePreview",
+                    "type": "boolean",
+                    "label": "Disable Link Previews"
+                  },
+                  {
+                    "name": "replyToMessageId",
+                    "type": "number",
+                    "label": "Original Message ID"
+                  },
+                  {
+                    "name": "replyMarkupAssembleType",
+                    "type": "select",
+                    "label": "Enter/Assemble the Reply Markup Field",
+                    "validate": {
+                      "enum": [
+                        "reply_markup_enter",
+                        "reply_markup_assemble"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "replyMarkup",
+                    "type": "text",
+                    "label": "Reply Markup"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 6,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 9117437
+              },
+              "filter": {
+                "name": "Route Movies",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{9.category}}",
+                      "b": "MOVIE",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD hh:mm A\")}}",
+                  "1": "{{9.title}}",
+                  "2": "{{9.type}}",
+                  "3": "No",
+                  "4": "Medium"
+                },
+                "sheetId": "Watchlist",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 300
+                },
+                "restore": {
+                  "expect": {
+                    "from": {
+                      "label": "My Drive"
+                    },
+                    "mode": {
+                      "label": "Search by path"
+                    },
+                    "sheetId": {
+                      "label": "Watchlist"
+                    },
+                    "spreadsheetId": {
+                      "path": [
+                        "Couple Tracket bot"
+                      ]
+                    },
+                    "includesHeaders": {
+                      "label": "Yes"
+                    },
+                    "insertDataOption": {
+                      "mode": "chose",
+                      "label": "Insert rows"
+                    },
+                    "useColumnHeaders": {
+                      "label": "No",
+                      "nested": [
+                        {
+                          "name": "values",
+                          "spec": [
+                            {
+                              "name": "0",
+                              "type": "text",
+                              "label": "Date (A)"
+                            },
+                            {
+                              "name": "1",
+                              "type": "text",
+                              "label": "Title (B)"
+                            },
+                            {
+                              "name": "2",
+                              "type": "text",
+                              "label": "Type (C)"
+                            },
+                            {
+                              "name": "3",
+                              "type": "text",
+                              "label": "Watched (D)"
+                            },
+                            {
+                              "name": "4",
+                              "type": "text",
+                              "label": "Priority (E)"
+                            },
+                            {
+                              "name": "5",
+                              "type": "text",
+                              "label": "(F)"
+                            },
+                            {
+                              "name": "6",
+                              "type": "text",
+                              "label": "(G)"
+                            },
+                            {
+                              "name": "7",
+                              "type": "text",
+                              "label": "(H)"
+                            },
+                            {
+                              "name": "8",
+                              "type": "text",
+                              "label": "(I)"
+                            },
+                            {
+                              "name": "9",
+                              "type": "text",
+                              "label": "(J)"
+                            },
+                            {
+                              "name": "10",
+                              "type": "text",
+                              "label": "(K)"
+                            },
+                            {
+                              "name": "11",
+                              "type": "text",
+                              "label": "(L)"
+                            },
+                            {
+                              "name": "12",
+                              "type": "text",
+                              "label": "(M)"
+                            },
+                            {
+                              "name": "13",
+                              "type": "text",
+                              "label": "(N)"
+                            },
+                            {
+                              "name": "14",
+                              "type": "text",
+                              "label": "(O)"
+                            },
+                            {
+                              "name": "15",
+                              "type": "text",
+                              "label": "(P)"
+                            },
+                            {
+                              "name": "16",
+                              "type": "text",
+                              "label": "(Q)"
+                            },
+                            {
+                              "name": "17",
+                              "type": "text",
+                              "label": "(R)"
+                            },
+                            {
+                              "name": "18",
+                              "type": "text",
+                              "label": "(S)"
+                            },
+                            {
+                              "name": "19",
+                              "type": "text",
+                              "label": "(T)"
+                            },
+                            {
+                              "name": "20",
+                              "type": "text",
+                              "label": "(U)"
+                            },
+                            {
+                              "name": "21",
+                              "type": "text",
+                              "label": "(V)"
+                            },
+                            {
+                              "name": "22",
+                              "type": "text",
+                              "label": "(W)"
+                            },
+                            {
+                              "name": "23",
+                              "type": "text",
+                              "label": "(X)"
+                            },
+                            {
+                              "name": "24",
+                              "type": "text",
+                              "label": "(Y)"
+                            },
+                            {
+                              "name": "25",
+                              "type": "text",
+                              "label": "(Z)"
+                            }
+                          ],
+                          "type": "collection",
+                          "label": "Values in columns",
+                          "metadata": [
+                            [
+                              [
+                                "Date",
+                                "Title",
+                                "Type",
+                                "Watched",
+                                "Priority"
+                              ]
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "valueInputOption": {
+                      "mode": "chose",
+                      "label": "User entered"
+                    },
+                    "insertUnformatted": {
+                      "mode": "chose"
+                    }
+                  },
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "google"
+                      },
+                      "label": "Make Academy (attacsab@gmail.com)"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:google",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "mode",
+                    "type": "select",
+                    "label": "Search Method",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "select",
+                        "fromAll",
+                        "map"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertUnformatted",
+                    "type": "boolean",
+                    "label": "Unformatted",
+                    "required": true
+                  },
+                  {
+                    "name": "valueInputOption",
+                    "type": "select",
+                    "label": "Value input option",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "USER_ENTERED",
+                        "RAW"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertDataOption",
+                    "type": "select",
+                    "label": "Insert data option",
+                    "validate": {
+                      "enum": [
+                        "INSERT_ROWS",
+                        "OVERWRITE"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "from",
+                    "type": "select",
+                    "label": "Drive",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "drive",
+                        "share",
+                        "team"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "spreadsheetId",
+                    "type": "file",
+                    "label": "Spreadsheet Name",
+                    "required": true
+                  },
+                  {
+                    "name": "sheetId",
+                    "type": "select",
+                    "label": "Sheet Name",
+                    "required": true
+                  },
+                  {
+                    "name": "includesHeaders",
+                    "type": "select",
+                    "label": "Table contains headers",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        true,
+                        false
+                      ]
+                    }
+                  },
+                  {
+                    "name": "useColumnHeaders",
+                    "type": "select",
+                    "label": "Use column headers as IDs of the columns",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        true,
+                        false
+                      ]
+                    }
+                  },
+                  {
+                    "name": "values",
+                    "spec": [
+                      {
+                        "name": "0",
+                        "type": "text",
+                        "label": "Date (A)"
+                      },
+                      {
+                        "name": "1",
+                        "type": "text",
+                        "label": "Title (B)"
+                      },
+                      {
+                        "name": "2",
+                        "type": "text",
+                        "label": "Type (C)"
+                      },
+                      {
+                        "name": "3",
+                        "type": "text",
+                        "label": "Watched (D)"
+                      },
+                      {
+                        "name": "4",
+                        "type": "text",
+                        "label": "Priority (E)"
+                      },
+                      {
+                        "name": "5",
+                        "type": "text",
+                        "label": "(F)"
+                      },
+                      {
+                        "name": "6",
+                        "type": "text",
+                        "label": "(G)"
+                      },
+                      {
+                        "name": "7",
+                        "type": "text",
+                        "label": "(H)"
+                      },
+                      {
+                        "name": "8",
+                        "type": "text",
+                        "label": "(I)"
+                      },
+                      {
+                        "name": "9",
+                        "type": "text",
+                        "label": "(J)"
+                      },
+                      {
+                        "name": "10",
+                        "type": "text",
+                        "label": "(K)"
+                      },
+                      {
+                        "name": "11",
+                        "type": "text",
+                        "label": "(L)"
+                      },
+                      {
+                        "name": "12",
+                        "type": "text",
+                        "label": "(M)"
+                      },
+                      {
+                        "name": "13",
+                        "type": "text",
+                        "label": "(N)"
+                      },
+                      {
+                        "name": "14",
+                        "type": "text",
+                        "label": "(O)"
+                      },
+                      {
+                        "name": "15",
+                        "type": "text",
+                        "label": "(P)"
+                      },
+                      {
+                        "name": "16",
+                        "type": "text",
+                        "label": "(Q)"
+                      },
+                      {
+                        "name": "17",
+                        "type": "text",
+                        "label": "(R)"
+                      },
+                      {
+                        "name": "18",
+                        "type": "text",
+                        "label": "(S)"
+                      },
+                      {
+                        "name": "19",
+                        "type": "text",
+                        "label": "(T)"
+                      },
+                      {
+                        "name": "20",
+                        "type": "text",
+                        "label": "(U)"
+                      },
+                      {
+                        "name": "21",
+                        "type": "text",
+                        "label": "(V)"
+                      },
+                      {
+                        "name": "22",
+                        "type": "text",
+                        "label": "(W)"
+                      },
+                      {
+                        "name": "23",
+                        "type": "text",
+                        "label": "(X)"
+                      },
+                      {
+                        "name": "24",
+                        "type": "text",
+                        "label": "(Y)"
+                      },
+                      {
+                        "name": "25",
+                        "type": "text",
+                        "label": "(Z)"
+                      }
+                    ],
+                    "type": "collection",
+                    "label": "Values in columns",
+                    "metadata": [
+                      [
+                        [
+                          "Date",
+                          "Title",
+                          "Type",
+                          "Watched",
+                          "Priority"
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 12,
+              "module": "telegram:SendReplyMessage",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": 9185486
+              },
+              "mapper": {
+                "text": "\ud83c\udfac Added to Watchlist!\r\nTitle: {{9.title}}\r\nType: {{9.type}}",
+                "chatId": "{{1.message.chat.id}}",
+                "parseMode": "",
+                "replyMarkup": "",
+                "messageThreadId": "",
+                "replyToMessageId": "",
+                "replyMarkupAssembleType": "reply_markup_enter"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1494,
+                  "y": 302
+                },
+                "restore": {
+                  "expect": {
+                    "parseMode": {
+                      "label": "Empty"
+                    },
+                    "disableNotification": {
+                      "mode": "chose"
+                    },
+                    "replyMarkupAssembleType": {
+                      "label": "Enter the Reply Markup"
+                    }
+                  },
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "telegram"
+                      },
+                      "label": "Couple"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:telegram",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "chatId",
+                    "type": "text",
+                    "label": "Chat ID",
+                    "required": true
+                  },
+                  {
+                    "name": "text",
+                    "type": "text",
+                    "label": "Text",
+                    "required": true
+                  },
+                  {
+                    "name": "messageThreadId",
+                    "type": "number",
+                    "label": "Message Thread ID"
+                  },
+                  {
+                    "name": "parseMode",
+                    "type": "select",
+                    "label": "Parse Mode",
+                    "validate": {
+                      "enum": [
+                        "Markdown",
+                        "HTML"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "disableNotification",
+                    "type": "boolean",
+                    "label": "Disable Notifications"
+                  },
+                  {
+                    "name": "disableWebPagePreview",
+                    "type": "boolean",
+                    "label": "Disable Link Previews"
+                  },
+                  {
+                    "name": "replyToMessageId",
+                    "type": "number",
+                    "label": "Original Message ID"
+                  },
+                  {
+                    "name": "replyMarkupAssembleType",
+                    "type": "select",
+                    "label": "Enter/Assemble the Reply Markup Field",
+                    "validate": {
+                      "enum": [
+                        "reply_markup_enter",
+                        "reply_markup_assemble"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "replyMarkup",
+                    "type": "text",
+                    "label": "Reply Markup"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 9117437
+              },
+              "filter": {
+                "name": "Route Places to Eat",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{9.category}}",
+                      "b": "PLACE_TO_EAT",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD hh:mm A\")}}",
+                  "1": "{{9.place_name}}",
+                  "2": "{{9.cuisine}}",
+                  "3": "Medium",
+                  "4": "No"
+                },
+                "sheetId": "Places to eat",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 600
+                },
+                "restore": {
+                  "expect": {
+                    "from": {
+                      "label": "My Drive"
+                    },
+                    "mode": {
+                      "label": "Search by path"
+                    },
+                    "sheetId": {
+                      "label": "Places to eat"
+                    },
+                    "spreadsheetId": {
+                      "path": [
+                        "Couple Tracket bot"
+                      ]
+                    },
+                    "includesHeaders": {
+                      "label": "Yes"
+                    },
+                    "insertDataOption": {
+                      "mode": "chose",
+                      "label": "Insert rows"
+                    },
+                    "useColumnHeaders": {
+                      "label": "No",
+                      "nested": [
+                        {
+                          "name": "values",
+                          "spec": [
+                            {
+                              "name": "0",
+                              "type": "text",
+                              "label": "Date (A)"
+                            },
+                            {
+                              "name": "1",
+                              "type": "text",
+                              "label": "Place Name (B)"
+                            },
+                            {
+                              "name": "2",
+                              "type": "text",
+                              "label": "Cuisine (C)"
+                            },
+                            {
+                              "name": "3",
+                              "type": "text",
+                              "label": "Priority (D)"
+                            },
+                            {
+                              "name": "4",
+                              "type": "text",
+                              "label": "Tried? (E)"
+                            },
+                            {
+                              "name": "5",
+                              "type": "text",
+                              "label": "(F)"
+                            },
+                            {
+                              "name": "6",
+                              "type": "text",
+                              "label": "(G)"
+                            },
+                            {
+                              "name": "7",
+                              "type": "text",
+                              "label": "(H)"
+                            },
+                            {
+                              "name": "8",
+                              "type": "text",
+                              "label": "(I)"
+                            },
+                            {
+                              "name": "9",
+                              "type": "text",
+                              "label": "(J)"
+                            },
+                            {
+                              "name": "10",
+                              "type": "text",
+                              "label": "(K)"
+                            },
+                            {
+                              "name": "11",
+                              "type": "text",
+                              "label": "(L)"
+                            },
+                            {
+                              "name": "12",
+                              "type": "text",
+                              "label": "(M)"
+                            },
+                            {
+                              "name": "13",
+                              "type": "text",
+                              "label": "(N)"
+                            },
+                            {
+                              "name": "14",
+                              "type": "text",
+                              "label": "(O)"
+                            },
+                            {
+                              "name": "15",
+                              "type": "text",
+                              "label": "(P)"
+                            },
+                            {
+                              "name": "16",
+                              "type": "text",
+                              "label": "(Q)"
+                            },
+                            {
+                              "name": "17",
+                              "type": "text",
+                              "label": "(R)"
+                            },
+                            {
+                              "name": "18",
+                              "type": "text",
+                              "label": "(S)"
+                            },
+                            {
+                              "name": "19",
+                              "type": "text",
+                              "label": "(T)"
+                            },
+                            {
+                              "name": "20",
+                              "type": "text",
+                              "label": "(U)"
+                            },
+                            {
+                              "name": "21",
+                              "type": "text",
+                              "label": "(V)"
+                            },
+                            {
+                              "name": "22",
+                              "type": "text",
+                              "label": "(W)"
+                            },
+                            {
+                              "name": "23",
+                              "type": "text",
+                              "label": "(X)"
+                            },
+                            {
+                              "name": "24",
+                              "type": "text",
+                              "label": "(Y)"
+                            },
+                            {
+                              "name": "25",
+                              "type": "text",
+                              "label": "(Z)"
+                            }
+                          ],
+                          "type": "collection",
+                          "label": "Values in columns",
+                          "metadata": [
+                            [
+                              [
+                                "Date",
+                                "Place Name",
+                                "Cuisine",
+                                "Priority",
+                                "Tried?"
+                              ]
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "valueInputOption": {
+                      "mode": "chose",
+                      "label": "User entered"
+                    },
+                    "insertUnformatted": {
+                      "mode": "chose"
+                    }
+                  },
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "google"
+                      },
+                      "label": "Make Academy (attacsab@gmail.com)"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:google",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "mode",
+                    "type": "select",
+                    "label": "Search Method",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "select",
+                        "fromAll",
+                        "map"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertUnformatted",
+                    "type": "boolean",
+                    "label": "Unformatted",
+                    "required": true
+                  },
+                  {
+                    "name": "valueInputOption",
+                    "type": "select",
+                    "label": "Value input option",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "USER_ENTERED",
+                        "RAW"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "insertDataOption",
+                    "type": "select",
+                    "label": "Insert data option",
+                    "validate": {
+                      "enum": [
+                        "INSERT_ROWS",
+                        "OVERWRITE"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "from",
+                    "type": "select",
+                    "label": "Drive",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "drive",
+                        "share",
+                        "team"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "spreadsheetId",
+                    "type": "file",
+                    "label": "Spreadsheet Name",
+                    "required": true
+                  },
+                  {
+                    "name": "sheetId",
+                    "type": "select",
+                    "label": "Sheet Name",
+                    "required": true
+                  },
+                  {
+                    "name": "includesHeaders",
+                    "type": "select",
+                    "label": "Table contains headers",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        true,
+                        false
+                      ]
+                    }
+                  },
+                  {
+                    "name": "useColumnHeaders",
+                    "type": "select",
+                    "label": "Use column headers as IDs of the columns",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        true,
+                        false
+                      ]
+                    }
+                  },
+                  {
+                    "name": "values",
+                    "spec": [
+                      {
+                        "name": "0",
+                        "type": "text",
+                        "label": "Date (A)"
+                      },
+                      {
+                        "name": "1",
+                        "type": "text",
+                        "label": "Place Name (B)"
+                      },
+                      {
+                        "name": "2",
+                        "type": "text",
+                        "label": "Cuisine (C)"
+                      },
+                      {
+                        "name": "3",
+                        "type": "text",
+                        "label": "Priority (D)"
+                      },
+                      {
+                        "name": "4",
+                        "type": "text",
+                        "label": "Tried? (E)"
+                      },
+                      {
+                        "name": "5",
+                        "type": "text",
+                        "label": "(F)"
+                      },
+                      {
+                        "name": "6",
+                        "type": "text",
+                        "label": "(G)"
+                      },
+                      {
+                        "name": "7",
+                        "type": "text",
+                        "label": "(H)"
+                      },
+                      {
+                        "name": "8",
+                        "type": "text",
+                        "label": "(I)"
+                      },
+                      {
+                        "name": "9",
+                        "type": "text",
+                        "label": "(J)"
+                      },
+                      {
+                        "name": "10",
+                        "type": "text",
+                        "label": "(K)"
+                      },
+                      {
+                        "name": "11",
+                        "type": "text",
+                        "label": "(L)"
+                      },
+                      {
+                        "name": "12",
+                        "type": "text",
+                        "label": "(M)"
+                      },
+                      {
+                        "name": "13",
+                        "type": "text",
+                        "label": "(N)"
+                      },
+                      {
+                        "name": "14",
+                        "type": "text",
+                        "label": "(O)"
+                      },
+                      {
+                        "name": "15",
+                        "type": "text",
+                        "label": "(P)"
+                      },
+                      {
+                        "name": "16",
+                        "type": "text",
+                        "label": "(Q)"
+                      },
+                      {
+                        "name": "17",
+                        "type": "text",
+                        "label": "(R)"
+                      },
+                      {
+                        "name": "18",
+                        "type": "text",
+                        "label": "(S)"
+                      },
+                      {
+                        "name": "19",
+                        "type": "text",
+                        "label": "(T)"
+                      },
+                      {
+                        "name": "20",
+                        "type": "text",
+                        "label": "(U)"
+                      },
+                      {
+                        "name": "21",
+                        "type": "text",
+                        "label": "(V)"
+                      },
+                      {
+                        "name": "22",
+                        "type": "text",
+                        "label": "(W)"
+                      },
+                      {
+                        "name": "23",
+                        "type": "text",
+                        "label": "(X)"
+                      },
+                      {
+                        "name": "24",
+                        "type": "text",
+                        "label": "(Y)"
+                      },
+                      {
+                        "name": "25",
+                        "type": "text",
+                        "label": "(Z)"
+                      }
+                    ],
+                    "type": "collection",
+                    "label": "Values in columns",
+                    "metadata": [
+                      [
+                        [
+                          "Date",
+                          "Place Name",
+                          "Cuisine",
+                          "Priority",
+                          "Tried?"
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 13,
+              "module": "telegram:SendReplyMessage",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": 9185486
+              },
+              "mapper": {
+                "text": "\ud83c\udf7d\ufe0f Added to Food List!\r\nPlace: {{9.place_name}}\r\nCuisine/Type: {{9.cuisine}}",
+                "chatId": "{{1.message.chat.id}}",
+                "parseMode": "",
+                "replyMarkup": "",
+                "messageThreadId": "",
+                "replyToMessageId": "",
+                "replyMarkupAssembleType": "reply_markup_enter"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 600
+                },
+                "restore": {
+                  "expect": {
+                    "parseMode": {
+                      "label": "Empty"
+                    },
+                    "disableNotification": {
+                      "mode": "chose"
+                    },
+                    "replyMarkupAssembleType": {
+                      "label": "Enter the Reply Markup"
+                    }
+                  },
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "telegram"
+                      },
+                      "label": "Couple"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:telegram",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "chatId",
+                    "type": "text",
+                    "label": "Chat ID",
+                    "required": true
+                  },
+                  {
+                    "name": "text",
+                    "type": "text",
+                    "label": "Text",
+                    "required": true
+                  },
+                  {
+                    "name": "messageThreadId",
+                    "type": "number",
+                    "label": "Message Thread ID"
+                  },
+                  {
+                    "name": "parseMode",
+                    "type": "select",
+                    "label": "Parse Mode",
+                    "validate": {
+                      "enum": [
+                        "Markdown",
+                        "HTML"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "disableNotification",
+                    "type": "boolean",
+                    "label": "Disable Notifications"
+                  },
+                  {
+                    "name": "disableWebPagePreview",
+                    "type": "boolean",
+                    "label": "Disable Link Previews"
+                  },
+                  {
+                    "name": "replyToMessageId",
+                    "type": "number",
+                    "label": "Original Message ID"
+                  },
+                  {
+                    "name": "replyMarkupAssembleType",
+                    "type": "select",
+                    "label": "Enter/Assemble the Reply Markup Field",
+                    "validate": {
+                      "enum": [
+                        "reply_markup_enter",
+                        "reply_markup_assemble"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "replyMarkup",
+                    "type": "text",
+                    "label": "Reply Markup"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": true,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "us2.make.com",
+    "notes": []
+  }
+}
